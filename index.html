@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PUBG 灵敏度精调助手 · PC/Steam</title>
+<style>
+:root{
+  --bg:#080b09; --bg2:#0d120f; --card:#111814; --line:#1f2b23;
+  --fg:#e6f0e8; --dim:#8fa398; --acc:#7ef29a; --acc2:#ffd166; --warn:#ff8a5c;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 50% -200px,#12251a 0%,var(--bg) 60%);
+  color:var(--fg);font:14px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  min-height:100vh;padding:22px 16px 60px;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto}
+header{margin-bottom:18px}
+h1{font-size:22px;letter-spacing:.2px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ver{font:11px/1 var(--mono);color:var(--dim);border:1px solid var(--line);padding:4px 7px;border-radius:5px}
+.sub{color:var(--dim);font-size:13px;margin-top:6px}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.badge{font-size:11px;color:var(--acc);border:1px solid #24402e;background:#0e1a12;padding:3px 8px;border-radius:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wide{grid-column:1/-1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px 18px;position:relative}
+.card h2{font-size:13px;letter-spacing:.06em;color:var(--acc);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 .n{font:10px/1 var(--mono);color:#0a120c;background:var(--acc);border-radius:4px;padding:3px 5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:5px;flex:1 1 120px;min-width:110px}
+.field label{font-size:11px;color:var(--dim);letter-spacing:.03em}
+input[type=number],input[type=text]{
+  background:#0a100c;border:1px solid var(--line);color:var(--fg);border-radius:7px;
+  padding:9px 10px;font:14px var(--mono);width:100%;outline:none;transition:border-color .15s
+}
+input[type=number]:focus,input[type=text]:focus{border-color:#3f7a55}
+input[type=range]{width:100%;accent-color:var(--acc);height:22px}
+.btn{
+  background:#16221b;border:1px solid #2a3d31;color:var(--fg);border-radius:8px;
+  padding:9px 14px;font-size:13px;cursor:pointer;transition:.15s;font-family:inherit
+}
+.btn:hover{background:#1d2f24;border-color:#3d6b4c}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#2f8f52,#226b3e);border-color:#3aa866;color:#eafff0;font-weight:600}
+.btn.primary:hover{background:linear-gradient(180deg,#37a25e,#27794a)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 9px;font-size:11px;border-radius:6px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.chip{background:#0d1611;border:1px solid var(--line);color:#b9cec0;border-radius:6px;padding:6px 9px;font:11px var(--mono);cursor:pointer}
+.chip:hover{border-color:#3d6b4c;color:var(--acc)}
+.chip.on{background:#1a4a2c;border-color:#3aa866;color:#d8ffe6}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.opt{background:#0b120e;border:1px solid var(--line);border-radius:9px;padding:11px;cursor:pointer;transition:.15s;text-align:left}
+.opt:hover{border-color:#35563f}
+.opt.on{border-color:#3aa866;background:#12261a;box-shadow:0 0 0 1px #26583a inset}
+.opt b{display:block;font-size:13px;margin-bottom:3px}
+.opt span{font-size:11px;color:var(--dim);line-height:1.45;display:block}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #1a251e;font-size:13px}
+.kv:last-child{border-bottom:0}
+.kv b{font-family:var(--mono);font-size:15px;color:#fff}
+.kv .u{color:var(--dim);font-size:11px;margin-left:3px;font-family:inherit}
+.hint{font-size:11.5px;color:var(--dim);line-height:1.6;margin-top:8px}
+.hint b{color:#c5d8ca}
+.err{color:var(--warn)}
+.ok{color:var(--acc)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font:10px var(--mono);padding:2px 6px;border-radius:4px;background:#152018;color:#9db8a5;border:1px solid #223028}
+.tag.t1{background:#132b1c;color:#7ef29a;border-color:#2c5a3a}
+.tag.t2{background:#2b2413;color:#ffd166;border-color:#5a4a2c}
+.tag.t3{background:#2b1a13;color:#ff8a5c;border-color:#5a352c}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid #18231c}
+th{font-size:11px;color:var(--dim);font-weight:500;letter-spacing:.05em}
+td.n{font-family:var(--mono);font-size:15px;color:#fff;text-align:right;width:64px}
+td.cm{font-family:var(--mono);font-size:12px;color:#9db8a5;text-align:right;width:92px}
+tr.hi td.n{color:var(--acc)}
+#cvWrap{position:relative;margin-top:12px;border-radius:10px;overflow:hidden;border:1px solid #223028;background:#050806}
+canvas{display:block;width:100%;height:auto;cursor:crosshair}
+#hud{position:absolute;left:10px;top:8px;font:11px var(--mono);color:#9db8a5;pointer-events:none;line-height:1.7;text-shadow:0 0 6px #000}
+#hud b{color:var(--acc)}
+#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;font-size:12.5px;color:#cfe3d5;line-height:1.8;max-width:82%;background:rgba(5,8,6,.72);border:1px solid #1e2e24;border-radius:10px;padding:14px 18px}
+#msg big{display:block;font:16px var(--mono);color:var(--acc);margin-bottom:6px;line-height:1.4}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tres>div{background:#0b120e;border:1px solid #1a251e;border-radius:8px;padding:9px 10px}
+.tres .l{font-size:10.5px;color:var(--dim);letter-spacing:.04em}
+.tres .v{font:15px var(--mono);color:#fff;margin-top:2px}
+.tres .s{font-size:10.5px;color:#7f9488;margin-top:1px}
+.tune{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:10px}
+.tune .btn{text-align:left;font-size:12px;padding:8px 10px}
+.log{font:11.5px/1.75 var(--mono);color:#93a89b;margin-top:10px;max-height:170px;overflow:auto}
+.log div{border-bottom:1px dotted #1a251e;padding:3px 0}
+.log .p{color:var(--acc)}
+details{margin-top:10px;border-top:1px solid #1a251e;padding-top:10px}
+summary{cursor:pointer;font-size:12px;color:#a9c1b2;outline:none}
+details p{font-size:11.5px;color:var(--dim);line-height:1.75;margin-top:7px}
+details code{font-family:var(--mono);color:#b7e6c5;background:#0b120e;padding:1px 4px;border-radius:3px}
+footer{margin-top:22px;font-size:11px;color:#5d6f64;line-height:1.8;text-align:center}
+.guide ol{margin:8px 0 0 18px;font-size:12.5px;color:#b9cec0;line-height:1.9}
+.guide li b{color:#e6f0e8}
+.warnbox{background:#1d130d;border:1px solid #4a2c1a;border-radius:8px;padding:10px 12px;font-size:11.5px;color:#e3b79c;line-height:1.7;margin-top:10px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}.tune{grid-template-columns:1fr}}
+@media(max-width:760px){.tres{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>PUBG 灵敏度精调助手 <span class="ver">v1.0 · PC / Steam</span></h1>
+  <div class="sub">对数刻度换算 → 实测自校准 → 浏览器靶场测量 → 各倍镜一致性输出 → A/B 收敛</div>
+  <div class="badges">
+    <span class="badge">单文件 · 纯离线</span>
+    <span class="badge">对数刻度模型</span>
+    <span class="badge">cm/360 可复核</span>
+    <span class="badge">不读内存 · 不写配置</span>
+  </div>
+</header>
+
+<div class="grid">
+
+  <!-- 1 基础参数 -->
+  <section class="card" id="card-params">
+    <h2><span class="n">1</span>基础参数</h2>
+    <div class="row">
+      <div class="field">
+        <label>鼠标 DPI</label>
+        <input type="number" id="dpi" value="800" min="100" max="32000" step="50">
+      </div>
+      <div class="field">
+        <label>游戏内 FOV（80–103）</label>
+        <input type="number" id="fov" value="90" min="80" max="103" step="1">
+      </div>
+      <div class="field">
+        <label>可用鼠标垫宽度 cm</label>
+        <input type="number" id="pad" value="45" min="10" max="200" step="1">
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+      <button class="chip" data-dpi="400">400 DPI</button>
+      <button class="chip" data-dpi="800">800 DPI</button>
+      <button class="chip" data-dpi="1600">1600 DPI</button>
+      <button class="chip" data-fov="90">FOV 90</button>
+      <button class="chip" data-fov="103">FOV 103</button>
+    </div>
+
+    <h2 style="margin-top:16px"><span class="n">2</span>压枪风格</h2>
+    <div class="grid3" id="styles">
+      <button class="opt" data-style="arm"><b>手臂流</b><span>整臂拖动，低灵敏度<br>基准 46 cm/360</span></button>
+      <button class="opt" data-style="balance"><b>均衡</b><span>手腕+手臂混用<br>基准 36 cm/360</span></button>
+      <button class="opt" data-style="wrist"><b>手腕流</b><span>手腕轻推，高灵敏度<br>基准 26 cm/360</span></button>
+    </div>
+    <div class="hint">目标：<b id="targetCm">36.0</b> cm/360（职业选手实测区间 19–54 cm，中位约 34）</div>
+  </section>
+
+  <!-- 2 现值换算 -->
+  <section class="card" id="card-now">
+    <h2><span class="n">3</span>你现在的数值</h2>
+    <div class="field" style="margin-bottom:10px">
+      <label>当前常规灵敏度 <span id="curVal" style="color:#fff;font-family:var(--mono)">50</span></label>
+      <input type="range" id="cur" min="1" max="100" step="1" value="50">
+    </div>
+    <div class="kv"><span>每计数转角</span><b><span id="oDpc">0.0500</span><span class="u">°/count</span></b></div>
+    <div class="kv"><span>转一圈距离 cm/360</span><b><span id="oCm">22.9</span><span class="u">cm</span></b></div>
+    <div class="kv"><span>180° 转身所需</span><b><span id="oCm180">11.4</span><span class="u">cm</span></b></div>
+    <div class="kv"><span>垫面判定</span><b id="oPad" style="font-size:12px">—</b></div>
+    <div class="hint">PUBG 滑块是对数刻度：<b>+15 点 ≈ 快 2 倍</b>，+50 点 = 快 10 倍。所以「灵敏度 × DPI」在这里没有意义，只用 cm/360 比较。</div>
+  </section>
+
+  <!-- 3 校准 -->
+  <section class="card wide" id="card-calib">
+    <h2><span class="n">4</span>实测自校准（强烈建议，2 分钟，决定准不准）</h2>
+    <div class="row" style="align-items:flex-start">
+      <div style="flex:2 1 340px">
+        <div class="hint" style="margin-top:0">
+          官方从未公布公式，下面是换算站点的共识值。想真的准，就用你自己的手测一次，反解出<b>你机器上的真实常数</b>，后续所有数值都换成你的常数计算。
+        </div>
+        <ol class="guide" style="margin-left:16px;font-size:12px;color:#b9cec0;line-height:1.85;margin-top:8px">
+          <li>进训练场，把<b>常规灵敏度设成 50</b>，FOV 填上面那个值</li>
+          <li>鼠标放在垫子左端，准星对准正前方一个参照物（墙角/靶子中线）</li>
+          <li>水平匀速右滑，滑到参照物转到正后方 = <b>180°</b>；转到再次对准正前方 = <b>360°</b></li>
+          <li>量出实际滑了多远（用尺子或垫子刻度），填下方</li>
+        </ol>
+      </div>
+      <div style="flex:1 1 260px">
+        <div class="row">
+          <div class="field"><label>滑动距离 cm</label><input type="number" id="calCm" value="20" step="0.5" min="2" max="120"></div>
+          <div class="field"><label>转过角度</label>
+            <div style="display:flex;gap:6px">
+              <button class="chip" data-deg="180">180°</button>
+              <button class="chip on" data-deg="360">360°</button>
+            </div>
+            <input type="number" id="calDeg" value="360" step="1" min="30" max="720" style="margin-top:6px">
+          </div>
+        </div>
+        <button class="btn primary" id="btnCal" style="margin-top:10px;width:100%">计算我的常数</button>
+        <div id="calOut" class="hint"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 靶场 -->
+  <section class="card wide" id="card-test">
+    <h2><span class="n">5</span>浏览器靶场测量（用你当前灵敏度跑）</h2>
+    <div class="row" style="align-items:center">
+      <button class="btn primary" id="btnFlick">甩枪测试 · 12 靶</button>
+      <button class="btn" id="btnTrack">追踪测试 · 15 秒</button>
+      <button class="btn" id="btnVflick">垂直测试 · 8 靶</button>
+      <button class="btn ghost sm" id="btnAbort" disabled>中止</button>
+      <span class="hint" style="margin:0;flex:1 1 200px" id="testState">待机</span>
+    </div>
+    <div id="cvWrap">
+      <canvas id="cv"></canvas>
+      <div id="hud"></div>
+      <div id="msg"><big>先在 Chrome / Edge 里双击打开本文件</big>内置预览可能锁不住鼠标 · 建议全屏</div>
+    </div>
+    <div class="tres" id="tres">
+      <div><div class="l">甩枪</div><div class="v" id="t1">—</div><div class="s" id="t1s">未测</div></div>
+      <div><div class="l">追踪</div><div class="v" id="t2">—</div><div class="s" id="t2s">未测</div></div>
+      <div><div class="l">垂直</div><div class="v" id="t3">—</div><div class="s" id="t3s">未测</div></div>
+    </div>
+    <div class="warnbox">
+      <b>测前必做（影响精度）：</b>① 关掉 Windows「提高指针精确度」（设置→鼠标→其他鼠标选项→指针选项→取消勾选）；② 浏览器按 F11 全屏；③ 鼠标回报率/DPI 与打游戏时完全一致；④ 游戏内 HUD 准星颜色建议调到最亮色。
+    </div>
+  </section>
+
+  <!-- 5 结果 -->
+  <section class="card wide" id="card-result">
+    <h2><span class="n">6</span>生成配置</h2>
+    <div class="row" style="align-items:center">
+      <button class="btn primary" id="btnGen">生成灵敏度</button>
+      <button class="btn" id="btnCopy" disabled>复制配置</button>
+      <button class="btn ghost sm" id="btnExport" disabled>导出 JSON</button>
+      <button class="btn ghost sm" id="btnReset">重置全部</button>
+    </div>
+
+    <div style="margin-top:14px">
+      <label style="font-size:11px;color:var(--dim)">倍镜手感：<b id="uLabel" style="color:#fff;font-family:var(--mono)">15%</b></label>
+      <input type="range" id="uni" min="0" max="100" step="5" value="15">
+      <div style="display:flex;justify-content:space-between;font:10px var(--mono);color:#5d6f64">
+        <span>0 · 等比</span><span>50</span><span>100 · 统一 cm/360</span>
+      </div>
+      <div class="hint" style="margin-top:4px">0% = 各镜数值与常规相同（职业选手最常见）；100% = 每个倍镜转身距离完全一致。</div>
+    </div>
+
+    <div id="resWrap" style="display:none">
+      <div class="kv" style="margin-top:12px"><span>垂直灵敏度增强（只乘纵向输入，不动横向）</span><b id="oVert">1.00</b></div>
+      <table id="resTable">
+        <thead><tr><th>设置项</th><th style="text-align:right">数值</th><th style="text-align:right">cm/360</th><th>依据</th></tr></thead>
+        <tbody id="resBody"></tbody>
+      </table>
+      <div class="tags" id="resTags"></div>
+      <div class="hint" id="resNote"></div>
+    </div>
+    <div class="hint" id="resEmpty">还没有生成。可直接生成（按风格基准），也可先跑测试让结果更贴你。</div>
+  </section>
+
+  <!-- 6 A/B -->
+  <section class="card wide" id="card-tune">
+    <h2><span class="n">7</span>A/B 微调（一次只改一维，改完打三组再判断）</h2>
+    <div class="hint" style="margin-top:0">按你训练场的实际感受点一下，工具给出下一组具体数值，并记进历史。</div>
+    <div class="tune">
+      <button class="btn" data-tune="over-turn">转身甩过头 → 常规 −2</button>
+      <button class="btn" data-tune="under-turn">转身转不够 → 常规 +2</button>
+      <button class="btn" data-tune="ads-fast">开镜太飘 → 红点/2x −2</button>
+      <button class="btn" data-tune="ads-slow">开镜太钝 → 红点/2x +2</button>
+      <button class="btn" data-tune="spray-up">压枪枪口上扬 → 垂直 +0.05</button>
+      <button class="btn" data-tune="spray-down">压枪压到地上 → 垂直 −0.05</button>
+      <button class="btn" data-tune="scope-shaky">高倍镜晃 → 4x/6x/8x/15x −2</button>
+      <button class="btn" data-tune="scope-drag">高倍镜拉不动 → 4x/6x/8x/15x +2</button>
+    </div>
+    <div class="log" id="tuneLog"></div>
+  </section>
+
+  <!-- 7 历史 -->
+  <section class="card" id="card-log">
+    <h2><span class="n">8</span>历史记录</h2>
+    <div class="log" id="histLog"><div>暂无记录</div></div>
+  </section>
+
+  <!-- 8 用法 -->
+  <section class="card guide" id="card-guide">
+    <h2><span class="n">9</span>今晚 25 分钟流程</h2>
+    <ol>
+      <li><b>2 分钟</b>：填 DPI/FOV，做实测校准（sens 设 50 滑一次）</li>
+      <li><b>3 分钟</b>：跑甩枪 + 垂直两项（追踪可选）</li>
+      <li><b>1 分钟</b>：生成，抄进游戏，先打 100m 站桩跟枪</li>
+      <li><b>8 分钟</b>：50m 扫射压枪 → 观察弹道往上还是往下</li>
+      <li><b>5 分钟</b>：180° 转身 + 快速甩枪，感受过头/不够</li>
+      <li><b>5 分钟</b>：回到 A/B 面板只点一次，改完再打三组</li>
+    </ol>
+    <details>
+      <summary>公式与可信度（点开看）</summary>
+      <p><code>°/count = 0.00005555 × FOV × 10^(sens / 50)</code><br>
+         <code>cm/360 = 2.54 × 360 ÷ (DPI × °/count)</code></p>
+      <p>该式来自 KovaaK's / aiming.pro / bo5.gg 三个换算站点的展开结果，三者同一条曲线；<b>KRAFTON 未公布官方公式</b>。校验：800 DPI、sens 50、FOV 90 → 0.05°/count → 22.9 cm/360，与公开实测一致。</p>
+      <p>倍镜：各倍镜是独立绝对值滑块，同样对数刻度。全部设为 50 时，开镜转角 = 腰射转角 × 视野角之比（红点/机瞄 FOV≈80，2x≈40，4x≈0.22 倍，8x 实际约 7.25 倍，15x 约 12 倍）。本工具因此按「目标 FOV」反解每个镜该填的点数，「倍镜手感」滑块就是在「等比」与「统一 cm/360」之间插值。</p>
+      <p><b>浏览器靶场的局限</b>：没有后坐力、没有弹道下坠、没有配件效果；它测的是<b>转动量与甩枪行为</b>，不是枪法。所以它给你的只有灵敏度方向，压枪水平仍需训练场判断。</p>
+      <p><b>免责</b>：纯计算与统计工具，不读取游戏内存、不注入、不自动控制鼠标、不提供宏或压枪脚本，与 KRAFTON / PUBG Studios / Steam 无关。所有数据只存在本机浏览器 localStorage。</p>
+    </details>
+  </section>
+
+</div>
+
+<footer>
+  单文件离线运行 · 无外部请求 · 数据只存本机<br>
+  生成值是可复现的起点，最终以训练场实测为准
+</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 模型 ================= */
+var K0 = 0.00005555;         // 社区共识常数 °/count/FOV°
+var EXP = 50;                // 10^(sens/50)
+var OPTICS = [
+  {key:'reddot', name:'红点 / 全息 / 机瞄', fov:80,   kind:'scope'},
+  {key:'x2',     name:'2 倍镜',            fov:40,   kind:'scope'},
+  {key:'x3',     name:'3 倍镜',            fov:30,   kind:'scope'},
+  {key:'x4',     name:'4 倍镜',            fov:20,   kind:'scope'},
+  {key:'x6',     name:'6 倍镜',            fov:15,   kind:'scope'},
+  {key:'x8',     name:'8 倍镜',            fov:12.4, kind:'scope'},
+  {key:'x15',    name:'15 倍镜',           fov:7.5,  kind:'scope'}
+];
+var STYLE_BASE = {arm:46, balance:36, wrist:26};
+
+var S = {
+  dpi:800, fov:90, pad:45, style:'balance',
+  cur:50,
+  k:K0, kSource:'community', calib:null,
+  uni:0.15,
+  tests:{flick:null, track:null, vflick:null},
+  result:null,
+  hist:[], tune:[]
+};
+
+var $ = function(id){ return document.getElementById(id); };
+function clamp(v,a,b){ return Math.min(b, Math.max(a,v)); }
+function num(v,d){ v = parseFloat(v); return isFinite(v) ? v : d; }
+function f1(v){ return (Math.round(v*10)/10).toFixed(1); }
+function f2(v){ return (Math.round(v*100)/100).toFixed(2); }
+function f4(v){ return (Math.round(v*10000)/10000).toFixed(4); }
+function median(a){ if(!a.length) return 0; var b=a.slice().sort(function(x,y){return x-y;}); var m=Math.floor(b.length/2); return b.length%2 ? b[m] : (b[m-1]+b[m])/2; }
+function mean(a){ if(!a.length) return 0; var s=0; for(var i=0;i<a.length;i++) s+=a[i]; return s/a.length; }
+
+/* °/count：sens 为该档滑块值，fov 为该档有效视野角 */
+function dpc(sens, fov){
+  return S.k * (fov||S.fov) * Math.pow(10, sens/EXP);
+}
+function cm360(sens, fov){
+  var d = dpc(sens, fov);
+  return d > 0 ? (2.54*360)/(S.dpi*d) : Infinity;
+}
+function sensForCm(target, fov){
+  var d = (2.54*360)/(S.dpi*target);
+  return EXP * Math.log(d / (S.k*(fov||S.fov))) / Math.LN10;
+}
+
+/* ================= 1. 基础参数 ================= */
+function syncParams(){
+  S.dpi = clamp(num($('dpi').value,800),100,32000);
+  S.fov = clamp(num($('fov').value,90),80,103);
+  S.pad = clamp(num($('pad').value,45),10,200);
+  $('dpi').value = S.dpi; $('fov').value = S.fov; $('pad').value = S.pad;
+  document.querySelectorAll('#styles .opt').forEach(function(b){
+    b.classList.toggle('on', b.dataset.style === S.style);
+  });
+  $('targetCm').textContent = f1(STYLE_BASE[S.style]);
+  renderNow();
+}
+
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if(t.id === 'dpi' || t.id === 'fov' || t.id === 'pad'){ syncParams(); save(); }
+  if(t.id === 'cur'){ S.cur = parseInt(t.value,10); $('curVal').textContent = S.cur; renderNow(); save(); }
+  if(t.id === 'uni'){ S.uni = parseInt(t.value,10)/100; $('uLabel').textContent = t.value + '%'; if(S.result) drawResult(); save(); }
+});
+
+document.querySelectorAll('#styles .opt').forEach(function(b){
+  b.addEventListener('click', function(){ S.style = b.dataset.style; syncParams(); save(); });
+});
+document.querySelectorAll('[data-dpi]').forEach(function(b){
+  b.addEventListener('click', function(){ $('dpi').value = b.dataset.dpi; syncParams(); save(); });
+});
+document.querySelectorAll('[data-fov]').forEach(function(b){
+  b.addEventListener('click', function(){ $('fov').value = b.dataset.fov; syncParams(); save(); });
+});
+
+function renderNow(){
+  var v = S.cur;
+  var d = dpc(v, S.fov);
+  $('curVal').textContent = v;
+  $('cur').value = v;
+  $('oDpc').textContent = f4(d);
+  var c = cm360(v, S.fov);
+  $('oCm').textContent = f1(c);
+  $('oCm180').textContent = f1(c/2);
+  var el = $('oPad');
+  if(c > S.pad*1.6){ el.textContent = '垫子不够 · 一次转身约需'; el.style.color = 'var(--warn)'; }
+  else if(c > S.pad){ el.textContent = '偏紧 · 需抬鼠一次'; el.style.color = '#ffd166'; }
+  else { el.textContent = '够用 · 一次可完成转身'; el.style.color = 'var(--acc)'; }
+}
+
+/* ================= 3. 校准 ================= */
+document.querySelectorAll('[data-deg]').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('[data-deg]').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    $('calDeg').value = b.dataset.deg;
+  });
+});
+
+$('btnCal').addEventListener('click', function(){
+  var cm = num($('calCm').value, 0), deg = num($('calDeg').value, 0);
+  if(cm < 2 || deg < 20){
+    $('calOut').innerHTML = '<span class="err">数值不合理：滑动距离至少 2cm，角度至少 20°。</span>';
+    return;
+  }
+  var counts = (cm/2.54) * S.dpi;
+  var perCount = deg / counts;
+  var kp = perCount / (S.fov * Math.pow(10, S.cur/EXP));
+  var dev = (kp/K0 - 1) * 100;
+  S.k = kp; S.kSource = 'calibrated';
+  S.calib = {cm:cm, deg:deg, k:kp, dev:dev, at:S.cur, fov:S.fov, dpi:S.dpi};
+  var msg = '实测常数 <b>' + kp.toExponential(3) + '</b>，与共识值偏差 <b class="' +
+            (Math.abs(dev)>15?'err':'ok') + '">' + (dev>0?'+':'') + f1(dev) + '%</b>';
+  msg += '<br>已切换到你的实测常数，后续所有数值按它计算。';
+  if(Math.abs(dev) > 15) msg += '<br><span class="err">偏差超过 15%，通常是测量误差或系统指针加速没关，建议重测一次。</span>';
+  if(S.cur !== 50) msg += '<br><span class="err">注意：校准要求常规灵敏度 = 50，你现在是 ' + S.cur + '，结论可能偏移。</span>';
+  $('calOut').innerHTML = msg;
+  renderNow();
+  if(S.result) buildResult(); else save();
+});
+
+/* ================= 4. 靶场 ================= */
+var cv = $('cv'), ctx = cv.getContext('2d');
+var VIEW_H = 64, VIEW_V = 36;            // 视野角度范围
+var pxDeg = 10, W = 640, H = 360;
+
+var T = {
+  run:false, mode:null, ax:0, ay:0,
+  list:[], shot:null, t0:0, last:0,
+  target:{x:0,y:0,r:1.5}, errs:[], errT:0, spd:[], prevX:0, prevY:0
+};
+
+function resize(){
+  var wrap = $('cvWrap');
+  var w = Math.max(320, Math.min(760, wrap.clientWidth));
+  var h = Math.round(w * VIEW_V / VIEW_H);
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  cv.style.height = h + 'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  W = w; H = h; pxDeg = w / VIEW_H;
+  draw();
+}
+window.addEventListener('resize', resize);
+
+function toPx(x){ return W/2 + x*pxDeg; }
+function toPy(y){ return H/2 + y*pxDeg; }
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0a1510'); g.addColorStop(1,'#050806');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+  // 网格 每 10°
+  ctx.strokeStyle = '#152119'; ctx.lineWidth = 1;
+  for(var x=-30;x<=30;x+=10){
+    ctx.beginPath(); ctx.moveTo(toPx(x),0); ctx.lineTo(toPx(x),H); ctx.stroke();
+  }
+  for(var y=-16;y<=16;y+=8){
+    ctx.beginPath(); ctx.moveTo(0,toPy(y)); ctx.lineTo(W,toPy(y)); ctx.stroke();
+  }
+  ctx.strokeStyle = '#1e2e24';
+  ctx.beginPath(); ctx.moveTo(toPx(0),0); ctx.lineTo(toPx(0),H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,toPy(0)); ctx.lineTo(W,toPy(0)); ctx.stroke();
+
+  if(!T.run){
+    ctx.fillStyle = '#31493a';
+    ctx.font = '12px ui-monospace,monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('靶场待机 · ' + (S.dpi) + ' DPI · FOV ' + S.fov + ' · 当前灵敏度 ' + S.cur, W/2, H-16);
+    ctx.textAlign = 'left';
+    return;
+  }
+
+  // 目标
+  var tx = toPx(T.target.x), ty = toPy(T.target.y), r = T.target.r*pxDeg;
+  ctx.beginPath(); ctx.arc(tx,ty,r,0,7);
+  ctx.fillStyle = 'rgba(255,209,102,.14)'; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#ffd166'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(tx,ty,2.2,0,7); ctx.fillStyle = '#ffd166'; ctx.fill();
+  ctx.beginPath(); ctx.arc(tx,ty,r*0.55,0,7); ctx.strokeStyle = 'rgba(255,209,102,.35)'; ctx.lineWidth = 1; ctx.stroke();
+
+  // 准星
+  var cx = toPx(T.ax), cy = toPy(T.ay);
+  ctx.strokeStyle = '#7ef29a'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx-9,cy); ctx.lineTo(cx-3,cy); ctx.moveTo(cx+3,cy); ctx.lineTo(cx+9,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,cy-9); ctx.lineTo(cx,cy-3); ctx.moveTo(cx,cy+3); ctx.lineTo(cx,cy+9); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,1.5,0,7); ctx.fillStyle = '#7ef29a'; ctx.fill();
+}
+
+function hud(){
+  var el = $('hud');
+  if(!T.run){ el.textContent = ''; return; }
+  var s = 'SENS ' + S.cur + '  ·  ' + f4(dpc(S.cur,S.fov)) + ' °/count';
+  if(T.mode === 'track'){
+    s += '<br>剩余 <b>' + Math.max(0,(15-(performance.now()-T.t0)/1000)).toFixed(1) + 's</b>';
+    if(T.errs.length) s += '  ·  误差 <b>' + f1(mean(T.errs)) + '°</b>';
+  } else {
+    var total = T.mode === 'flick' ? 12 : 8;
+    s += '<br>第 <b>' + Math.min(total, T.list.length+1) + '/' + total + '</b> 靶';
+    if(T.shot && T.shot.t0) s += '  ·  ' + ((performance.now()-T.shot.t0)/1000).toFixed(2) + 's';
+  }
+  el.innerHTML = s;
+}
+
+function lockPointer(){
+  try{
+    var p = cv.requestPointerLock({unadjustedMovement:true});
+    if(p && p.catch){ p.catch(function(){ try{ cv.requestPointerLock(); }catch(e){} }); }
+  }catch(e){ try{ cv.requestPointerLock(); }catch(e2){} }
+}
+
+function startTest(mode){
+  if(T.run) return;
+  T.mode = mode; T.run = true; T.list = []; T.errs = []; T.errT = 0; T.spd = [];
+  T.ax = 0; T.ay = 0; T.prevX = 0; T.prevY = 0;
+  T.t0 = performance.now(); T.last = T.t0;
+  $('msg').style.display = 'none';
+  setBtns(true);
+  lockPointer();
+  if(mode === 'track'){
+    T.target = {x:0, y:0, r:2.2};
+    $('testState').textContent = '追踪中… 跟着目标，尽量压中心';
+  } else {
+    spawnTarget();
+    $('testState').textContent = mode === 'flick' ? '甩枪中… 准星回中后快速甩到靶上' : '垂直中… 只管上下甩';
+  }
+  requestAnimationFrame(loop);
+}
+
+function spawnTarget(){
+  T.ax = 0; T.ay = 0;
+  var x, y;
+  if(T.mode === 'flick'){
+    x = (Math.random()*2-1) * 26;
+    y = (Math.random()*2-1) * 13;
+    if(Math.abs(x) < 6) x = (x < 0 ? -1 : 1) * (6 + Math.random()*10);
+  } else {
+    x = (Math.random()*2-1) * 7;
+    y = (Math.random()*2-1) * 15;
+    if(Math.abs(y) < 5) y = (y < 0 ? -1 : 1) * (5 + Math.random()*8);
+  }
+  T.target = {x:x, y:y, r:1.5};
+  T.shot = {t0:0, origin:{x:0,y:0}, dir:{x:1,y:0}, dist:0, maxProj:0, maxProjY:0, hit:false};
+}
+
+function handleMove(dx, dy){
+  if(!T.run) return;
+  var d = dpc(S.cur, S.fov);
+  T.ax += dx*d; T.ay += dy*d;
+  T.ax = clamp(T.ax, -VIEW_H/2+1, VIEW_H/2-1);
+  T.ay = clamp(T.ay, -VIEW_V/2+1, VIEW_V/2-1);
+  if(T.mode === 'track') return;
+
+  var now = performance.now();
+  var sh = T.shot;
+  if(!sh) return;
+  if(!sh.t0){
+    sh.t0 = now;
+    sh.origin = {x:T.ax, y:T.ay};
+    var vx = T.target.x - T.ax, vy = T.target.y - T.ay;
+    var len = Math.hypot(vx,vy) || 1;
+    sh.dir = {x:vx/len, y:vy/len};
+    sh.dist = len;
+  }
+  var ddx = T.ax - T.target.x, ddy = T.ay - T.target.y;
+  var dist = Math.hypot(ddx,ddy);
+  var proj = ddx*sh.dir.x + ddy*sh.dir.y;      // >0 = 越过靶心
+  if(proj > sh.maxProj) sh.maxProj = proj;
+  var pv = ddy * (T.target.y - sh.origin.y > 0 ? 1 : -1);
+  if(pv > sh.maxProjY) sh.maxProjY = pv;
+
+  if(dist <= T.target.r){
+    sh.hit = true; sh.t = (now - sh.t0)/1000;
+    T.list.push(sh);
+    var total = T.mode === 'flick' ? 12 : 8;
+    if(T.list.length >= total){ finish(); return; }
+    spawnTarget();
+  } else if(now - sh.t0 > 3000){
+    sh.hit = false; sh.t = 3;
+    var tot2 = T.mode === 'flick' ? 12 : 8;
+    T.list.push(sh);
+    if(T.list.length >= tot2){ finish(); return; }
+    spawnTarget();
+  }
+}
+
+document.addEventListener('mousemove', function(e){
+  if(document.pointerLockElement === cv){
+    handleMove(e.movementX || 0, e.movementY || 0);
+  }
+});
+cv.addEventListener('mousemove', function(e){
+  if(document.pointerLockElement !== cv){
+    handleMove(e.movementX || 0, e.movementY || 0);
+  }
+});
+
+function loop(ts){
+  if(!T.run) return;
+  var dt = Math.min(0.05, (ts - T.last)/1000); T.last = ts;
+  if(T.mode === 'track'){
+    var t = (ts - T.t0)/1000;
+    T.target.x = 24*Math.sin(t*0.85) + 6*Math.sin(t*2.4);
+    T.target.y = 11*Math.sin(t*1.35 + 1.1);
+    var err = Math.hypot(T.ax-T.target.x, T.ay-T.target.y);
+    T.errs.push(err); T.errT += dt;
+    if(T.errs.length > 2){
+      var d2 = Math.hypot(T.ax-T.prevX, T.ay-T.prevY)/Math.max(dt,1e-3);
+      T.spd.push(d2);
+    }
+    T.prevX = T.ax; T.prevY = T.ay;
+    if(t >= 15){ finish(); return; }
+  }
+  draw(); hud();
+  requestAnimationFrame(loop);
+}
+
+function summarize(list, vertical){
+  var hits = list.filter(function(s){ return s.hit; });
+  var times = hits.map(function(s){ return s.t; });
+  var dists = hits.map(function(s){ return s.dist || 1; });
+  var overs = hits.map(function(s){ return vertical ? Math.max(0,s.maxProjY) : Math.max(0,s.maxProj); });
+  var om = mean(overs), dm = mean(dists);
+  return {
+    n:list.length, hits:hits.length, acc: list.length ? hits.length/list.length : 0,
+    med: median(times), over: om, dist: dm,
+    ratio: dm > 0 ? om/dm : 0
+  };
+}
+
+function finish(){
+  var r;
+  if(T.mode === 'track'){
+    var onTarget = T.errs.filter(function(e){ return e < 1.2; }).length / Math.max(1,T.errs.length);
+    r = {meanErr: mean(T.errs), onTarget: onTarget, jitter: mean(T.spd)};
+    S.tests.track = r;
+    $('t2').textContent = f2(r.meanErr) + '°';
+    $('t2s').textContent = '命中区 ' + Math.round(r.onTarget*100) + '%';
+  } else {
+    var s = summarize(T.list, T.mode === 'vflick');
+    if(T.mode === 'flick'){
+      S.tests.flick = s;
+      $('t1').textContent = Math.round(s.acc*100) + '%';
+      $('t1s').textContent = '首到 ' + f2(s.med) + 's · 过冲 ' + f1(s.over) + '°';
+    } else {
+      S.tests.vflick = s;
+      $('t3').textContent = (s.ratio>=0?'+':'') + Math.round(s.ratio*100) + '%';
+      $('t3s').textContent = '纵向过冲 ' + f1(s.over) + '°';
+    }
+  }
+  T.run = false;
+  setBtns(false);
+  if(document.pointerLockElement) document.exitPointerLock();
+  var m = $('msg'); m.style.display = '';
+  m.innerHTML = T.mode === 'track'
+    ? '<big>' + f2(S.tests.track.meanErr) + '°</big>平均误差 · 命中区 ' + Math.round(S.tests.track.onTarget*100) + '%'
+    : '<big>' + Math.round((T.mode==='flick'?S.tests.flick.acc:S.tests.vflick.acc)*100) + '%</big>命中 · 过冲 ' + f1(T.mode==='flick'?S.tests.flick.over:S.tests.vflick.over) + '°';
+  $('testState').textContent = '完成 · 继续下一项或直接生成';
+  draw();
+  save();
+}
+
+function setBtns(lock){
+  ['btnFlick','btnTrack','btnVflick','btnGen'].forEach(function(id){ $(id).disabled = lock; });
+  $('btnAbort').disabled = !lock;
+}
+
+$('btnFlick').addEventListener('click', function(){ startTest('flick'); });
+$('btnTrack').addEventListener('click', function(){ startTest('track'); });
+$('btnVflick').addEventListener('click', function(){ startTest('vflick'); });
+$('btnAbort').addEventListener('click', function(){
+  if(!T.run) return;
+  T.run = false; T.mode = null; setBtns(false);
+  if(document.pointerLockElement) document.exitPointerLock();
+  $('msg').style.display = ''; $('msg').innerHTML = '已中止 · 结果未采用';
+  $('testState').textContent = '已中止';
+  draw();
+});
+
+/* ================= 5. 生成 ================= */
+function buildResult(){
+  var base = STYLE_BASE[S.style];
+  var notes = [], src = [];
+  src.push('基准' + base.toFixed(0) + 'cm');
+
+  var fl = S.tests.flick;
+  if(fl && fl.hits >= 6 && fl.acc >= 0.55){
+    if(fl.ratio > 0.06){
+      var fac = 1 + Math.min(0.22, fl.ratio*1.1);
+      base *= fac;
+      notes.push('甩枪平均过冲 ' + f1(fl.over) + '°（占距离 ' + Math.round(fl.ratio*100) + '%），灵敏度偏高 → 目标距离上调到 ' + f1(base) + ' cm');
+      src.push('过冲修正');
+    } else if(fl.ratio < 0.01 && fl.med > 0.55){
+      base *= 0.96;
+      notes.push('甩枪几乎不过冲但首到偏慢（' + f2(fl.med) + 's），灵敏度偏低 → 目标距离下调到 ' + f1(base) + ' cm');
+      src.push('迟滞修正');
+    } else {
+      notes.push('甩枪过冲 ' + Math.round(fl.ratio*100) + '%、首到 ' + f2(fl.med) + 's，处于正常带，保持基准');
+    }
+  } else if(fl){
+    notes.push('甩枪命中率 ' + Math.round(fl.acc*100) + '% 偏低，样本不可用，已回落基准值');
+  }
+
+  base = clamp(base, 18, 60);
+  var sens = clamp(Math.round(sensForCm(base, S.fov)), 1, 100);
+  var realCm = cm360(sens, S.fov);
+
+  var vert = 1.0;
+  var vf = S.tests.vflick;
+  if(vf && vf.hits >= 4){
+    if(vf.ratio > 0.02){
+      vert = clamp(Math.round((1 - vf.ratio*1.2)*20)/20, 0.75, 1.35);
+      notes.push('垂直：纵向过冲 ' + Math.round(vf.ratio*100) + '%（拉过头）→ 垂直增强取 ' + vert.toFixed(2));
+    } else if(vf.med > 0.55){
+      vert = 1.05;
+      notes.push('垂直：几乎不过冲但首到偏慢（' + f2(vf.med) + 's，够不到）→ 垂直增强取 1.05');
+    } else {
+      notes.push('垂直：纵向过冲 ' + Math.round(vf.ratio*100) + '%、首到 ' + f2(vf.med) + 's，保持 1.00');
+    }
+    src.push('垂直修正');
+  } else {
+    notes.push('垂直：未测，先按 1.00，压不住再 +0.05 步进');
+  }
+
+  var rows = [];
+  rows.push({name:'常规灵敏度', v:sens, cm:realCm, tag:'计算'});
+  var uni = S.uni;
+  OPTICS.forEach(function(o){
+    var raw = sens + uni*EXP*Math.log(90/o.fov)/Math.LN10;
+    var v = clamp(Math.round(raw), 1, 100);
+    rows.push({name:o.name, v:v, cm:cm360(v, o.fov), tag: uni === 0 ? '等比' : (uni >= 0.99 ? '统一' : '插值')});
+  });
+
+  S.result = {base:base, sens:sens, cm:realCm, vert:vert, rows:rows, notes:notes, src:src,
+              uni:uni, dpi:S.dpi, fov:S.fov, k:S.k, kSource:S.kSource, ts:Date.now()};
+  drawResult();
+  $('btnCopy').disabled = false; $('btnExport').disabled = false;
+
+  S.hist.unshift({ts:Date.now(), dpi:S.dpi, fov:S.fov, sens:sens, cm:realCm, vert:vert,
+                  rows:rows.map(function(r){ return {name:r.name, v:r.v}; }), kSource:S.kSource});
+  if(S.hist.length > 10) S.hist.length = 10;
+  renderHist(); save();
+}
+
+function drawResult(){
+  if(!S.result) return;
+  var r = S.result;
+  // 统一度改变时重算倍镜行
+  if(r.uni !== S.uni){
+    r.uni = S.uni;
+    r.rows = r.rows.filter(function(x){ return x.name === '常规灵敏度'; });
+    OPTICS.forEach(function(o){
+      var raw = r.sens + S.uni*EXP*Math.log(90/o.fov)/Math.LN10;
+      var v = clamp(Math.round(raw),1,100);
+      r.rows.push({name:o.name, v:v, cm:cm360(v,o.fov), tag: S.uni===0?'等比':(S.uni>=0.99?'统一':'插值')});
+    });
+  }
+  var tb = $('resBody'); tb.innerHTML = '';
+  r.rows.forEach(function(row, i){
+    var tr = document.createElement('tr');
+    if(i === 0) tr.className = 'hi';
+    tr.innerHTML = '<td>' + row.name + '</td>' +
+      '<td class="n">' + row.v + '</td>' +
+      '<td class="cm">' + f1(row.cm) + '</td>' +
+      '<td><span class="tag ' + (row.tag==='计算'?'t1':(row.tag==='等比'?'t3':'t2')) + '">' + row.tag + '</span></td>';
+    tb.appendChild(tr);
+  });
+  $('oVert').textContent = r.vert.toFixed(2);
+  var tags = $('resTags'); tags.innerHTML = '';
+  ['cm/360 ' + f1(r.cm), (r.kSource==='calibrated'?'个人实测常数':'共识常数'), 'DPI ' + r.dpi, 'FOV ' + r.fov]
+    .forEach(function(t, i){
+      var s = document.createElement('span');
+      s.className = 'tag t1'; s.textContent = t; tags.appendChild(s);
+    });
+  $('resNote').innerHTML = r.notes.length ? '· ' + r.notes.join('<br>· ') : '';
+  $('resWrap').style.display = '';
+  $('resEmpty').style.display = 'none';
+}
+
+$('btnGen').addEventListener('click', buildResult);
+
+/* ================= 6. A/B ================= */
+var TUNES = {
+  'over-turn':  function(r){ r.rows[0].v = clamp(r.rows[0].v-2,1,100); },
+  'under-turn': function(r){ r.rows[0].v = clamp(r.rows[0].v+2,1,100); },
+  'ads-fast':   function(r){ applyScope(r,['红点 / 全息 / 机瞄','2 倍镜'],-2); },
+  'ads-slow':   function(r){ applyScope(r,['红点 / 全息 / 机瞄','2 倍镜'],+2); },
+  'spray-up':   function(r){ r.vert = clamp(Math.round((r.vert+0.05)*20)/20,0.70,1.40); },
+  'spray-down': function(r){ r.vert = clamp(Math.round((r.vert-0.05)*20)/20,0.70,1.40); },
+  'scope-shaky':function(r){ applyScope(r,['4 倍镜','6 倍镜','8 倍镜','15 倍镜'],-2); },
+  'scope-drag': function(r){ applyScope(r,['4 倍镜','6 倍镜','8 倍镜','15 倍镜'],+2); }
+};
+function applyScope(r, names, d){
+  r.rows.forEach(function(row){
+    if(names.indexOf(row.name) >= 0) row.v = clamp(row.v + d, 1, 100);
+  });
+  var g = r.rows[0].v;
+  r.rows.forEach(function(row, i){
+    if(i > 0){ row.cm = cm360(row.v, OPTICS[i-1].fov); }
+  });
+}
+
+document.querySelectorAll('[data-tune]').forEach(function(b){
+  b.addEventListener('click', function(){
+    if(!S.result){ $('tuneLog').innerHTML = '<div class="err">先生成一组配置再微调</div>'; return; }
+    TUNES[b.dataset.tune](S.result);
+    S.result.sens = S.result.rows[0].v;
+    S.result.rows[0].cm = cm360(S.result.rows[0].v, S.fov);
+    drawResult();
+    var d = new Date();
+    var line = '[' + d.toTimeString().slice(0,8) + '] ' + b.textContent.split('→')[0].trim() +
+      ' → 常规 ' + S.result.rows[0].v + ' / 红点 ' + S.result.rows[1].v +
+      ' / 4x ' + S.result.rows[4].v + ' / 垂直 ' + S.result.vert.toFixed(2);
+    S.tune.unshift(line);
+    if(S.tune.length > 30) S.tune.length = 30;
+    renderTune(); save();
+  });
+});
+function renderTune(){
+  var el = $('tuneLog');
+  if(!S.tune.length){ el.innerHTML = '<div>暂无调整</div>'; return; }
+  el.innerHTML = S.tune.map(function(l){ return '<div>' + l.replace('→','<span class="p">→</span>') + '</div>'; }).join('');
+}
+
+/* ================= 7. 历史 ================= */
+function renderHist(){
+  var el = $('histLog');
+  if(!S.hist.length){ el.innerHTML = '<div>暂无记录</div>'; return; }
+  el.innerHTML = S.hist.map(function(h){
+    var d = new Date(h.ts);
+    var t = (d.getMonth()+1) + '/' + d.getDate() + ' ' + d.toTimeString().slice(0,5);
+    return '<div>' + t + ' · 常规 <span class="p">' + h.sens + '</span> · ' + f1(h.cm) + 'cm · 垂直 ' +
+      h.vert.toFixed(2) + ' · ' + (h.kSource==='calibrated'?'实测':'共识') + '</div>';
+  }).join('');
+}
+
+/* ================= 8. 复制/导出/重置 ================= */
+$('btnCopy').addEventListener('click', function(){
+  if(!S.result) return;
+  var r = S.result;
+  var lines = ['PUBG 灵敏度配置（' + (r.kSource==='calibrated'?'实测校准':'共识模型') + '）',
+               'DPI ' + r.dpi + ' · FOV ' + r.fov + ' · cm/360 ' + f1(r.cm),
+               '---'];
+  r.rows.forEach(function(row){ lines.push(row.name + ': ' + row.v); });
+  lines.push('垂直灵敏度增强: ' + r.vert.toFixed(2));
+  var txt = lines.join('\n');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ flash('已复制到剪贴板'); }, function(){ fallbackCopy(txt); });
+  } else fallbackCopy(txt);
+});
+function fallbackCopy(txt){
+  var ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); flash('已复制'); }catch(e){ flash('复制失败，请手动选中'); }
+  document.body.removeChild(ta);
+}
+function flash(t){
+  var b = $('btnCopy'), old = b.textContent;
+  b.textContent = t; setTimeout(function(){ b.textContent = old; }, 1400);
+}
+
+$('btnExport').addEventListener('click', function(){
+  if(!S.result) return;
+  var data = {version:1, exported:new Date().toISOString(), config:S.result, history:S.hist};
+  var blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pubg-sens-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+});
+
+$('btnReset').addEventListener('click', function(){
+  if(!confirm('清空所有测试结果、配置与历史？参数（DPI/FOV）保留。')) return;
+  S.tests = {flick:null, track:null, vflick:null};
+  S.result = null; S.hist = []; S.tune = [];
+  S.k = K0; S.kSource = 'community'; S.calib = null;
+  $('calOut').innerHTML = ''; $('resWrap').style.display = 'none';
+  $('resEmpty').style.display = '';
+  $('btnCopy').disabled = true; $('btnExport').disabled = true;
+  ['t1','t2','t3'].forEach(function(id){ $(id).textContent = '—'; });
+  ['t1s','t2s','t3s'].forEach(function(id){ $(id).textContent = '未测'; });
+  renderHist(); renderTune(); renderNow(); save();
+});
+
+/* ================= 持久化 ================= */
+var KEY = 'pubg_precision_v1';
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify({
+      dpi:S.dpi, fov:S.fov, pad:S.pad, style:S.style, cur:S.cur,
+      k:S.k, kSource:S.kSource, kBase:K0, calib:S.calib, uni:S.uni,
+      tests:S.tests, result:S.result, hist:S.hist, tune:S.tune
+    }));
+  }catch(e){}
+}
+function load(){
+  var raw;
+  try{ raw = localStorage.getItem(KEY); }catch(e){ return; }
+  if(!raw) return;
+  try{
+    var d = JSON.parse(raw);
+    // 常数依赖 DPI/FOV 的校准，若参数变了则退回共识值
+    if(d.calib && (d.calib.dpi !== d.dpi || d.calib.fov !== d.fov || d.calib.at !== d.cur)){
+      d.k = K0; d.kSource = 'community';
+    }
+    ['dpi','fov','pad','style','cur','k','kSource','calib','uni','tests','result','hist','tune']
+      .forEach(function(k){ if(d[k] !== undefined && d[k] !== null) S[k] = d[k]; });
+    if(!S.tests) S.tests = {flick:null, track:null, vflick:null};
+    if(!S.hist) S.hist = [];
+    if(!S.tune) S.tune = [];
+    $('dpi').value = S.dpi; $('fov').value = S.fov; $('pad').value = S.pad;
+    $('cur').value = S.cur; $('uni').value = Math.round(S.uni*100);
+    $('uLabel').textContent = Math.round(S.uni*100) + '%';
+    document.querySelectorAll('#styles .opt').forEach(function(b){
+      b.classList.toggle('on', b.dataset.style === S.style);
+    });
+    if(S.tests.flick){ $('t1').textContent = Math.round(S.tests.flick.acc*100)+'%';
+      $('t1s').textContent = '首到 '+f2(S.tests.flick.med)+'s · 过冲 '+f1(S.tests.flick.over)+'°'; }
+    if(S.tests.track){ $('t2').textContent = f2(S.tests.track.meanErr)+'°';
+      $('t2s').textContent = '命中区 '+Math.round(S.tests.track.onTarget*100)+'%'; }
+    if(S.tests.vflick){ $('t3').textContent = Math.round(S.tests.vflick.acc*100)+'%';
+      $('t3s').textContent = '纵向过冲 '+f1(S.tests.vflick.over)+'°'; }
+    if(S.result){ drawResult(); $('btnCopy').disabled=false; $('btnExport').disabled=false; }
+    renderHist(); renderTune();
+  }catch(e){}
+}
+
+/* ================= 启动 ================= */
+syncParams();
+resize();
+renderNow();
+renderTune();
+load();
+renderHist();
+if(S.result) drawResult();
+$('uLabel').textContent = Math.round(S.uni*100) + '%';
+
+})();
+</script>
+</body>
+</html>
