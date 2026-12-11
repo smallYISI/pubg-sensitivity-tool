@@ -2,6 +2,9 @@
 
 > PC / Steam 版专用 · 单文件离线网页 · 零依赖 · 不读内存、不写配置
 
+**在线版**：https://smallyisi.github.io/pubg-sensitivity-tool/
+**离线版**：下载 `index.html` 双击打开（靶场需要 Chrome / Edge 与鼠标锁定，必须离线本地打开）
+
 一个把「灵敏度换算」做成可复核数学的工具，而不是凭感觉给一组数字。
 
 ---
